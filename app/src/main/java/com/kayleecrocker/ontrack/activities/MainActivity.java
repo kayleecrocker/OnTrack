@@ -27,11 +27,22 @@ import com.google.android.material.navigation.NavigationBarMenu;
 import com.kayleecrocker.ontrack.R;
 import com.kayleecrocker.ontrack.views.CustomCurvedBottomNavigationView;
 
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Set;
+
 public class MainActivity extends AppCompatActivity {
 
     private CustomCurvedBottomNavigationView bottomNavigationView;
     private FloatingActionButton navFab;
     private NavController navController;
+
+    private final Set<Integer> destinationsWithBottomNav =
+            new HashSet<>(Arrays.asList(
+                    R.id.nav_progress,
+                    R.id.nav_tasks,
+                    R.id.nav_projects
+            ));
 
     // =============================================================================================
     // Activity lifecycle methods
@@ -67,13 +78,15 @@ public class MainActivity extends AppCompatActivity {
             );
         });
 
-
+        // Hide/show bottom navigation as needed
         navController.addOnDestinationChangedListener((controller, destination, arguments) -> {
 
-            if (destination.getId() == R.id.taskDetailsFragment) {
-                bottomNavigationView.setVisibility(View.GONE);
-            } else {
+            if (destinationsWithBottomNav.contains(destination.getId())) {
                 bottomNavigationView.setVisibility(View.VISIBLE);
+                navFab.setVisibility(View.VISIBLE);
+            } else {
+                bottomNavigationView.setVisibility(View.GONE);
+                navFab.setVisibility(View.GONE);
             }
         });
 

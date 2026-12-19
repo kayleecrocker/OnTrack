@@ -32,6 +32,7 @@ import com.kayleecrocker.ontrack.adapters.TaskAdapter;
 import com.kayleecrocker.ontrack.algorithms.TaskPriorityCalculator;
 import com.kayleecrocker.ontrack.entities.Task;
 import com.kayleecrocker.ontrack.utils.DateTimeUtils;
+import com.kayleecrocker.ontrack.utils.DragDropUtils;
 import com.kayleecrocker.ontrack.viewmodel.TaskViewModel;
 
 import java.time.LocalDate;
@@ -120,7 +121,9 @@ public class TasksFragment extends Fragment {
         });
 
         // enable drag + drop
-        setItemTouchHelper();
+        ItemTouchHelper itemTouchHelper = DragDropUtils.getItemTouchHelper();
+        itemTouchHelper.attachToRecyclerView(recyclerView);
+        adapter.setItemTouchHelper(itemTouchHelper);
     }
 
     // =============================================================================================
@@ -219,76 +222,5 @@ public class TasksFragment extends Fragment {
                     taskViewModel.insert(task);
                 })
                 .show();
-    }
-
-    // =============================================================================================
-    // ItemTouchHelper for drag and drop (make utils?)
-    // =============================================================================================
-    private void setItemTouchHelper() {
-
-        ItemTouchHelper.Callback callback =
-                new ItemTouchHelper.SimpleCallback(
-                        ItemTouchHelper.UP | ItemTouchHelper.DOWN,
-                        0
-                ) {
-                    @Override
-                    public boolean onMove(
-                            RecyclerView recyclerView,
-                            RecyclerView.ViewHolder viewHolder,
-                            RecyclerView.ViewHolder target
-                    ) {
-                        int from = viewHolder.getBindingAdapterPosition();
-                        int to = target.getBindingAdapterPosition();
-
-                        List<Task> currentList = new ArrayList<>(adapter.getCurrentList());
-                        Collections.swap(currentList, from, to);
-                        adapter.submitList(currentList);
-                        return true;
-                    }
-                    @Override
-                    public boolean isLongPressDragEnabled() {
-                        return false;
-                    }
-                    @Override
-                    public boolean isItemViewSwipeEnabled() {
-                        return false;
-                    }
-                    @Override
-                    public void onSwiped(RecyclerView.ViewHolder viewHolder, int direction) {
-                    }
-                    // fancy extra animation stuff
-                    @Override
-                    public void onSelectedChanged(RecyclerView.ViewHolder viewHolder, int actionState) {
-                        super.onSelectedChanged(viewHolder, actionState);
-
-                        if (actionState == ItemTouchHelper.ACTION_STATE_DRAG && viewHolder != null) {
-
-                            View itemView = viewHolder.itemView;
-
-                            itemView.animate()
-                                    .scaleX(1.05f)
-                                    .scaleY(1.05f)
-                                    .translationZ(20f)
-                                    .setDuration(150)
-                                    .start();
-                        }
-                    }
-                    @Override
-                    public void clearView(RecyclerView recyclerView, RecyclerView.ViewHolder viewHolder) {
-                        super.clearView(recyclerView, viewHolder);
-
-                        View itemView = viewHolder.itemView;
-
-                        itemView.animate()
-                                .scaleX(1f)
-                                .scaleY(1f)
-                                .translationZ(0f)
-                                .setDuration(150)
-                                .start();
-                    }
-                };
-        ItemTouchHelper itemTouchHelper = new ItemTouchHelper(callback);
-        itemTouchHelper.attachToRecyclerView(recyclerView);
-        adapter.setItemTouchHelper(itemTouchHelper);
     }
 }
